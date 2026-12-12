@@ -420,7 +420,7 @@
   },
   {
    "week": 28,
-   "date": null,
+   "date": "2027-03-17T19:00:00+03:00",
    "home": "Eskişehirspor",
    "away": "Eskişehir Anadolu",
    "hs": null,
@@ -475,5 +475,5 @@
    "as": null
   }
  ],
- "updated": "2026-12-12T18:47:13+00:00"
+ "updated": "2026-12-12T21:54:27+00:00"
 }
