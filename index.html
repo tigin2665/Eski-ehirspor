@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eskişehirspor Fikstür</title>
+<style>
+:root{--bg:#f6f4f2;--card:#fff;--ink:#16120f;--mute:#6f6761;--line:#e4dfdb;--red:#c8102e;--win:#1b7f3b;--draw:#8a7f76;--loss:#c8102e;--hl:#fde8eb}
+@media(prefers-color-scheme:dark){:root{--bg:#120e0d;--card:#1d1816;--ink:#f3eeea;--mute:#a1978f;--line:#322a27;--red:#ff3b52;--win:#4cc27a;--draw:#a1978f;--loss:#ff5a6e;--hl:#3a1a20}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.hero{background:var(--ink);color:var(--bg);border-radius:14px;padding:18px 16px;border-left:8px solid var(--red)}
+.hero small{display:block;opacity:.7;font-size:13px}
+.hero .vs{font-size:22px;font-weight:800;margin:6px 0 4px;line-height:1.15}
+.hero .cd{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tabs{display:flex;gap:6px;margin:16px 0 10px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 15px inherit;font-family:inherit}
+.tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tabs button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.m{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.m .w{color:var(--mute);font-size:12px;text-align:center;line-height:1.2}
+.m .t{font-size:15px}.m .t b{font-weight:700}
+.m .d{color:var(--mute);font-size:12px}
+.sc{min-width:54px;text-align:center;font-weight:800;font-size:17px;border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.sc.W{background:var(--win);color:#fff}.sc.D{background:var(--draw);color:#fff}.sc.L{background:var(--loss);color:#fff}
+.sc.n{background:none;color:var(--mute);font-weight:600;font-size:13px}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:9px 7px;text-align:center;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px;border-bottom:1px solid var(--line)}
+td:nth-child(2),th:nth-child(2){text-align:left}
+td:first-child{color:var(--mute)}
+tr.me td{background:var(--hl);font-weight:700}
+td:last-child{font-weight:800}
+.note{color:var(--mute);font-size:12px;margin-top:12px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Eskişehirspor</h1>
+  <p class="sub" id="meta"></p>
+  <div class="hero" id="hero"></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="fx">Fikstür</button>
+    <button role="tab" aria-selected="false" data-t="st">Puan durumu</button>
+  </div>
+  <div id="fx"></div>
+  <div id="st" hidden></div>
+  <p class="note" id="note"></p>
+</div>
+
+<script>
+// Veri kaynağı: aynı klasördeki data.json (update_tff.py üretir).
+const DATA_URL = "data.json";
+const TEAM = "Eskişehirspor";
+
+// Dosyadaki kayıtlı veri (TFF, 12 Aralık 2026). data.json okunamazsa bu gösterilir.
+const SNAPSHOT = {"snapshot": true, "updated": "2026-12-12T01:43:00Z", "league": "Nesine 3. Lig 2. Grup", "season": "2026-2027", "fixtures": [{"week": 15, "date": "2026-12-06T15:30:00+03:00", "home": "Karşıyaka", "away": "Eskişehirspor", "hs": 0, "as": 1}], "standings": [{"pos": 1, "team": "Eskişehirspor", "o": 15, "g": 10, "b": 4, "m": 1, "a": 43, "y": 13, "p": 34}, {"pos": 2, "team": "Etimesgut Spor", "o": 15, "g": 10, "b": 3, "m": 2, "a": 30, "y": 7, "p": 33}, {"pos": 3, "team": "Balıkesirspor", "o": 15, "g": 10, "b": 3, "m": 2, "a": 42, "y": 21, "p": 33}, {"pos": 4, "team": "Gemlik Sümerbey", "o": 15, "g": 9, "b": 4, "m": 2, "a": 37, "y": 8, "p": 31}, {"pos": 5, "team": "Karşıyaka", "o": 15, "g": 9, "b": 3, "m": 3, "a": 25, "y": 10, "p": 30}, {"pos": 6, "team": "Bursa Yıldırım", "o": 15, "g": 7, "b": 5, "m": 3, "a": 19, "y": 14, "p": 26}, {"pos": 7, "team": "Bigaspor", "o": 15, "g": 8, "b": 2, "m": 5, "a": 24, "y": 21, "p": 26}, {"pos": 8, "team": "Eskişehir Anadolu", "o": 15, "g": 7, "b": 4, "m": 4, "a": 20, "y": 14, "p": 25}, {"pos": 9, "team": "Ayvalıkgücü", "o": 15, "g": 6, "b": 5, "m": 4, "a": 20, "y": 20, "p": 23}, {"pos": 10, "team": "Gaziemir GOG", "o": 15, "g": 7, "b": 1, "m": 7, "a": 23, "y": 28, "p": 22}, {"pos": 11, "team": "Alanya 1221", "o": 15, "g": 5, "b": 2, "m": 8, "a": 21, "y": 33, "p": 17}, {"pos": 12, "team": "Kepez Spor", "o": 15, "g": 4, "b": 2, "m": 9, "a": 13, "y": 21, "p": 14}, {"pos": 13, "team": "Uşakspor", "o": 15, "g": 3, "b": 4, "m": 8, "a": 12, "y": 23, "p": 13}, {"pos": 14, "team": "1922 Akşehir", "o": 15, "g": 3, "b": 2, "m": 10, "a": 12, "y": 31, "p": 11}, {"pos": 15, "team": "Söke 1970", "o": 15, "g": 1, "b": 7, "m": 7, "a": 17, "y": 31, "p": 10}, {"pos": 16, "team": "Altay", "o": 15, "g": 2, "b": 4, "m": 9, "a": 9, "y": 25, "p": 10}, {"pos": 17, "team": "Bucaspor 1928", "o": 15, "g": 2, "b": 2, "m": 11, "a": 11, "y": 33, "p": 8}, {"pos": 18, "team": "Denizli İdmanyurdu", "o": 15, "g": 1, "b": 5, "m": 9, "a": 7, "y": 32, "p": 8}]};
+
+const $=s=>document.querySelector(s);
+const fmt=(iso,o)=>iso?new Date(iso).toLocaleString("tr-TR",o):"Tarih bekleniyor";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const name=t=>t===TEAM?`<b>${esc(t)}</b>`:esc(t);
+
+async function load(){
+  try{
+    const r=await fetch(DATA_URL,{cache:"no-store"});
+    if(!r.ok) throw 0;
+    const d=await r.json();
+    try{localStorage.setItem("esk",JSON.stringify(d))}catch(e){}
+    return d;
+  }catch(e){
+    try{const c=localStorage.getItem("esk"); if(c) return JSON.parse(c)}catch(e2){}
+    return SNAPSHOT;
+  }
+}
+
+function render(d){
+  $("#meta").textContent=[d.league,d.season].filter(Boolean).join(" • ");
+  $("#note").textContent=(d.snapshot?"Dosyadaki kayıtlı veri gösteriliyor. ":"")+(d.updated?"Son güncelleme: "+fmt(d.updated,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"");
+
+  const now=Date.now();
+  const fx=d.fixtures.slice().sort((a,b)=>a.week-b.week);
+  $("#fx").innerHTML=fx.map(m=>{
+    const played=m.hs!==null&&m.hs!==undefined;
+    let cls="n",txt=fmt(m.date,{hour:"2-digit",minute:"2-digit"});
+    if(played){
+      const mine=m.home===TEAM?m.hs:m.as, other=m.home===TEAM?m.as:m.hs;
+      cls=mine>other?"W":mine<other?"L":"D"; txt=m.hs+" - "+m.as;
+    }
+    return `<div class="m"><div class="w">${m.week}.<br>hafta</div>
+      <div><div class="t">${name(m.home)} - ${name(m.away)}</div>
+      <div class="d">${fmt(m.date,{weekday:"short",day:"numeric",month:"long"})}</div></div>
+      <div class="sc ${cls}">${txt}</div></div>`;
+  }).join("");
+
+  const rows=d.standings.map(s=>`<tr class="${s.team===TEAM?"me":""}"><td>${s.pos}</td><td>${esc(s.team)}</td>
+    <td>${s.o}</td><td>${s.g}</td><td>${s.b}</td><td>${s.m}</td><td>${s.a}</td><td>${s.y}</td><td>${s.a-s.y>0?"+":""}${s.a-s.y}</td><td>${s.p}</td></tr>`).join("");
+  $("#st").innerHTML=`<div class="tw"><table><thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>A</th><th>Y</th><th>Av</th><th>P</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+
+  const next=fx.find(m=>m.hs===null||m.hs===undefined);
+  const hero=$("#hero");
+  if(!next){hero.innerHTML="<small>Sıradaki maç</small><div class='vs'>Sıradaki maç verisi henüz yok</div>";return}
+  hero.innerHTML=`<small>Sıradaki maç • ${next.week}. hafta</small>
+    <div class="vs">${esc(next.home)} - ${esc(next.away)}</div>
+    <small>${fmt(next.date,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}</small>
+    <div class="cd" id="cd"></div>`;
+  const tick=()=>{
+    if(!next.date){$('#cd').textContent='Tarih bekleniyor';return}
+    let s=Math.max(0,Math.floor((new Date(next.date)-Date.now())/1000));
+    const g=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);
+    $("#cd").textContent=`${g} gün ${h} sa ${m} dk`;
+  };
+  tick(); setInterval(tick,30000);
+}
+
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $("#fx").hidden=b.dataset.t!=="fx"; $("#st").hidden=b.dataset.t!=="st";
+});
+
+load().then(render);
+</script>
+</body>
+</html>
