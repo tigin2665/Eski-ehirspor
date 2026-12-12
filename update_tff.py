@@ -58,11 +58,20 @@ DATE_RE = re.compile(r"(\d{2})\.(\d{2})\.(\d{4})\s+(\d{2}):(\d{2})")
 SCORE_RE = re.compile(r"^(\d+)\s*-\s*(\d+)$")
 
 def parse_matches(soup, week):
+    """Sadece sayfanın üstündeki o haftanın maçlarını alır (alttaki sezon listesini atlar)."""
     links = soup.find_all("a", href=True)
+    marker = soup.find(string=re.compile(r"Sezonu\s+Puan\s+Cetveli"))
+    top = {id(a) for a in marker.find_all_previous("a", href=True)} if marker else None
     found = {}
     for i, a in enumerate(links):
         h = href(a)
         if "pageid=29" not in h or "macid=" not in h or i == 0 or i + 1 >= len(links):
+            continue
+        if top is not None and id(a) not in top:
+            continue
+        txt = a.get_text(strip=True)
+        s = SCORE_RE.match(txt)
+        if not s and txt != "-":          # "Detaylar" gibi bağlantıları atla
             continue
         home, away = links[i - 1], links[i + 1]
         if not (is_team(home) and is_team(away)):
@@ -74,7 +83,6 @@ def parse_matches(soup, week):
             box = box.parent
         d = DATE_RE.search(box.get_text(" ")) if box is not None else None
         date = f"{d[3]}-{d[2]}-{d[1]}T{d[4]}:{d[5]}:00+03:00" if d else None
-        s = SCORE_RE.match(a.get_text(strip=True))
         mac = re.search(r"macid=(\d+)", h).group(1)
         found[mac] = {"week": week, "date": date,
                       "home": short(home.get_text()), "away": short(away.get_text()),
@@ -109,6 +117,12 @@ def main():
         if s:
             fixtures += parse_matches(s, w)
         time.sleep(0.5)
+    uniq = {}
+    for m in fixtures:
+        k = (m["home"], m["away"])
+        if k not in uniq or (m["date"] and not uniq[k]["date"]):
+            uniq[k] = m
+    fixtures = sorted(uniq.values(), key=lambda m: m["week"])
     if len(standings) < 10 or len(fixtures) < 10:
         sys.exit(f"Veri eksik (puan satırı: {len(standings)}, maç: {len(fixtures)}), data.json değiştirilmedi.")
     data = {"league": LEAGUE, "season": SEASON, "standings": standings, "fixtures": fixtures}
