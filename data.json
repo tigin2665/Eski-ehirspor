@@ -412,7 +412,7 @@
   },
   {
    "week": 27,
-   "date": null,
+   "date": "2027-03-13T14:00:00+03:00",
    "home": "Kepez Spor",
    "away": "Eskişehirspor",
    "hs": null,
@@ -475,5 +475,5 @@
    "as": null
   }
  ],
- "updated": "2026-12-12T04:31:49+00:00"
+ "updated": "2026-12-12T07:05:00+00:00"
 }
